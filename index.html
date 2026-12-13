@@ -329,7 +329,7 @@ function buildFar(){
       var mx = x + Math.floor(w / 2);
       var mh = 16 + Math.floor(r() * 12);
       pxOn(g, mx - 1, base - h - mh, 3, mh, col);
-      pxOn(g, mx - 3, base - h - mh + 3, 7, 1, col);
+      pxOn(g, mx - 2, base - h - mh + 3, 5, 1, col);
       pxOn(g, mx - 2, base - h - mh - 2, 5, 2, col);
       pxOn(g, mx - 1, base - h - mh - 4, 3, 2, col);
       pxOn(g, mx, base - h - mh - 6, 1, 2, col);
@@ -792,8 +792,15 @@ function drawStation(st){
   var x = Math.round(st.x - G.worldX), y = Math.round(st.y);
   if (x < -30 || x > W + 30) return;
   if (!st.delivered){
-    var pulse = 0.6 + Math.sin(G.t * 2.1 + st.ph) * 0.22;
-    glowAt(glowWarm, x, y + 3, 24, 0.34 * pulse);
+    var pulse = 0.6 + Math.sin(G.t * 2.1 + st.ph) * 0.25;
+    glowAt(glowWarm, x, y + 3, 30, 0.42 * pulse);
+    var ringA = 0.25 + pulse * 0.45;
+    ctx.globalAlpha = ringA;
+    pxOn(ctx, x - 9, y - 9, 18, 1, '#ffe9b8');
+    pxOn(ctx, x - 9, y + 8, 18, 1, '#ffe9b8');
+    pxOn(ctx, x - 9, y - 9, 1, 18, '#ffe9b8');
+    pxOn(ctx, x + 8, y - 9, 1, 18, '#ffe9b8');
+    ctx.globalAlpha = 1;
     pxOn(ctx, x - 7, y - 7, 14, 15, '#241d2b');
     pxOn(ctx, x - 6, y - 6, 12, 13, '#b98a54');
     pxOn(ctx, x - 5, y - 5, 10, 11, '#ffd79a');
