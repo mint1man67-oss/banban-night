@@ -286,6 +286,10 @@ function buildSky(dawn){
       g.fillRect(sx, sy, 1, 1);
       if (r() > 0.92) g.fillRect(sx - 1, sy, 3, 1);
     }
+    var haze = g.createLinearGradient(0, 84, 0, 132);
+    haze.addColorStop(0, 'rgba(255,190,130,0)');
+    haze.addColorStop(1, 'rgba(255,170,110,0.13)');
+    g.fillStyle = haze; g.fillRect(0, 84, W, 48);
     // moon with halo
     var mx = 252, my = 40;
     var halo = g.createRadialGradient(mx, my, 2, mx, my, 26);
@@ -727,9 +731,10 @@ function drawDeco(b, d, x){
     pxOn(ctx, dx, top - 7, 7, 2, '#4a5588');
     pxOn(ctx, dx + 1, top - 8, 5, 1, '#5b679c');
   } else if (d.t === 'ant'){
-    pxOn(ctx, dx + 3, top - 9, 1, 9, '#39416b');
-    pxOn(ctx, dx, top - 8, 7, 1, '#39416b');
-    pxOn(ctx, dx + 1, top - 5, 5, 1, '#39416b');
+    pxOn(ctx, dx + 3, top - 10, 1, 10, '#39416b');
+    pxOn(ctx, dx + 4, top - 8, 2, 1, '#39416b');
+    pxOn(ctx, dx + 4, top - 6, 3, 1, '#39416b');
+    pxOn(ctx, dx + 2, top - 10, 3, 1, '#4a5588');
   } else if (d.t === 'line'){
     pxOn(ctx, dx, top - 8, 26, 1, '#39416b');
     var cols = ['#c98a7a', '#8aa6c9', '#cfc08a'];
@@ -1007,6 +1012,7 @@ G.state = 'title';
 show('s-title');
 hud.classList.add('hide');
 
+window.__banban = { G:G, P:P, start:startGame, reset:reset };
 var last = 0;
 function frame(now){
   if (!last) last = now;
