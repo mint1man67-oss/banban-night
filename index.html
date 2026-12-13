@@ -94,7 +94,7 @@
   <div class="screen hidden" id="s-end">
     <h2>كل حاجة بنيناها لسه مولّعة</h2>
     <ul class="built">
-      <li><span class="ic"></span>قتال الشلة</li>
+      <li><span class="ic"></span>قتال الشلة <small>«لعبة القتال»</small></li>
       <li><span class="ic"></span>الماب <small>«موقع الخريطة»</small></li>
       <li><span class="ic"></span>الموقع <small>«ما تذاكرلي أحسن»</small></li>
       <li><span class="ic"></span>الاستوديو <small>«الاستوديو»</small></li>
@@ -1050,7 +1050,7 @@ document.getElementById('btn-rotate').addEventListener('click', function(){
   show('s-title');
 });
 
-window.__banban = { G:G, P:P, start:startGame, reset:reset };
+window.__banban = { G:G, P:P, start:startGame, reset:reset, endGame:endGame };
 var last = 0;
 function frame(now){
   if (!last) last = now;
