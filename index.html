@@ -144,7 +144,7 @@ var AR = '٠١٢٣٤٥٦٧٨٩';
 function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
 
 /* ---------------- palette ---------------- */
-var P = {
+var C = {
   sky1:'#080c1c', sky2:'#111736', sky3:'#1c2246', haze:'#3a3352',
   far:'#141a36', far2:'#19203e', farWin:'#6b5a3f',
   mid:'#1b2344', midEdge:'#2b3560',
@@ -269,8 +269,8 @@ function buildSky(dawn){
   var m = make(W, H), g = m.x;
   var grd = g.createLinearGradient(0, 0, 0, H);
   if (!dawn){
-    grd.addColorStop(0, '#070a1a'); grd.addColorStop(0.45, P.sky2);
-    grd.addColorStop(0.8, P.sky3); grd.addColorStop(1, '#2b2b4d');
+    grd.addColorStop(0, '#070a1a'); grd.addColorStop(0.45, C.sky2);
+    grd.addColorStop(0.8, C.sky3); grd.addColorStop(1, '#2b2b4d');
   } else {
     grd.addColorStop(0, '#241f3e'); grd.addColorStop(0.5, '#5a3550');
     grd.addColorStop(0.82, '#a95f47'); grd.addColorStop(1, '#d98a5c');
@@ -316,12 +316,12 @@ function buildFar(){
   var x = 0;
   while (x < LW + 30){
     var w = 14 + Math.floor(r() * 26), h = 22 + Math.floor(r() * 46);
-    var col = r() > 0.5 ? P.far : P.far2;
+    var col = r() > 0.5 ? C.far : C.far2;
     pxOn(g, x, base - h, w, h, col);
     // a few faint windows
     for (var wy = base - h + 6; wy < base - 4; wy += 7){
       for (var wx = x + 3; wx < x + w - 3; wx += 6){
-        if (r() > 0.72) pxOn(g, wx, wy, 1, 2, r() > 0.5 ? P.farWin : '#4c3f2c');
+        if (r() > 0.72) pxOn(g, wx, wy, 1, 2, r() > 0.5 ? C.farWin : '#4c3f2c');
       }
     }
     // minaret now and then
@@ -329,10 +329,10 @@ function buildFar(){
       var mx = x + Math.floor(w / 2);
       var mh = 16 + Math.floor(r() * 12);
       pxOn(g, mx - 1, base - h - mh, 3, mh, col);
-      pxOn(g, mx - 2, base - h - mh - 3, 5, 3, col);
-      pxOn(g, mx - 1, base - h - mh - 6, 3, 3, col);
-      pxOn(g, mx, base - h - mh - 9, 1, 3, col);
-      pxOn(g, mx - 3, base - h - mh + 2, 7, 2, col);
+      pxOn(g, mx - 3, base - h - mh + 3, 7, 1, col);
+      pxOn(g, mx - 2, base - h - mh - 2, 5, 2, col);
+      pxOn(g, mx - 1, base - h - mh - 4, 3, 2, col);
+      pxOn(g, mx, base - h - mh - 6, 1, 2, col);
     } else if (r() > 0.86){
       // dome
       var dx = x + Math.floor(w / 2);
@@ -351,8 +351,8 @@ function buildMid(){
   var base = LH, x = 0;
   while (x < LW + 40){
     var w = 20 + Math.floor(r() * 34), h = 16 + Math.floor(r() * 44);
-    pxOn(g, x, base - h, w, h, P.mid);
-    pxOn(g, x, base - h, w, 1, P.midEdge);
+    pxOn(g, x, base - h, w, h, C.mid);
+    pxOn(g, x, base - h, w, 1, C.midEdge);
     for (var wy = base - h + 5; wy < base - 3; wy += 8){
       for (var wx = x + 3; wx < x + w - 4; wx += 7){
         if (r() > 0.7) pxOn(g, wx, wy, 2, 2, '#8a6b4a');
@@ -360,8 +360,8 @@ function buildMid(){
     }
     if (r() > 0.6){
       // water tank
-      pxOn(g, x + 4, base - h - 6, 7, 6, P.wallD);
-      pxOn(g, x + 4, base - h - 6, 7, 1, P.roofEdge);
+      pxOn(g, x + 4, base - h - 6, 7, 6, C.wallD);
+      pxOn(g, x + 4, base - h - 6, 7, 1, C.roofEdge);
     }
     x += w + Math.floor(r() * 8);
   }
@@ -374,9 +374,10 @@ var skyNight = buildSky(false), skyDawn = buildSky(true), farL = buildFar(), mid
 function buildGlow(){
   var m = make(64, 64), g = m.x;
   var grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.25, 'rgba(255,255,255,0.55)');
-  grd.addColorStop(0.6, 'rgba(255,255,255,0.16)');
+  grd.addColorStop(0, 'rgba(255,255,255,0.85)');
+  grd.addColorStop(0.18, 'rgba(255,255,255,0.42)');
+  grd.addColorStop(0.42, 'rgba(255,255,255,0.14)');
+  grd.addColorStop(0.72, 'rgba(255,255,255,0.04)');
   grd.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
   return m.c;
@@ -766,20 +767,22 @@ function drawBuilding(b){
   var x = Math.round(b.x - G.worldX);
   if (x > W + 8 || x + b.w < -8) return;
   var top = b.top;
-  pxOn(ctx, x, top, b.w, b.h + 2, P.wall);
-  pxOn(ctx, x, top, 2, b.h + 2, P.wallL);
-  pxOn(ctx, x + b.w - 2, top, 2, b.h + 2, P.wallD);
-  pxOn(ctx, x - 1, top - 2, b.w + 2, 2, P.roofEdge);
+  pxOn(ctx, x, top, b.w, b.h + 2, C.wall);
+  pxOn(ctx, x, top, 2, b.h + 2, C.wallL);
+  pxOn(ctx, x + b.w - 2, top, 2, b.h + 2, C.wallD);
+  pxOn(ctx, x - 1, top - 2, b.w + 2, 2, C.roofEdge);
   pxOn(ctx, x - 1, top, b.w + 2, 1, '#151c36');
+  pxOn(ctx, x, top + 3, b.w, 1, 'rgba(255,255,255,0.05)');
+  pxOn(ctx, x + 1, top + 4, 1, b.h - 4, 'rgba(0,0,0,0.10)');
   for (var i = 0; i < b.wins.length; i++){
     var w = b.wins[i], wx = x + w.dx, wy = top + w.dy;
     if (w.on){
       pxOn(ctx, wx, wy, 5, 6, '#3a2c22');
-      pxOn(ctx, wx + 1, wy + 1, 3, 4, w.warm ? P.winWarm : '#dfa76a');
+      pxOn(ctx, wx + 1, wy + 1, 3, 4, w.warm ? C.winWarm : '#dfa76a');
       pxOn(ctx, wx + 1, wy + 4, 3, 1, '#2a2036');
     } else {
       pxOn(ctx, wx, wy, 5, 6, '#1b2240');
-      pxOn(ctx, wx + 1, wy + 1, 3, 4, P.winDark);
+      pxOn(ctx, wx + 1, wy + 1, 3, 4, C.winDark);
     }
   }
   for (var d = 0; d < b.deco.length; d++) drawDeco(b, b.deco[d], x);
@@ -816,22 +819,23 @@ function drawStation(st){
 function drawIdea(i){
   var x = Math.round(i.x - G.worldX), y = i.y + Math.sin(i.ph) * 2.5;
   if (x < -18 || x > W + 18) return;
-  glowAt(glowMint, x, y, 15, 0.5);
-  pxOn(ctx, x - 1, y - 5, 2, 1, P.mint2);
-  pxOn(ctx, x - 2, y - 4, 4, 4, P.mint);
-  pxOn(ctx, x - 1, y - 3, 2, 2, P.mint2);
-  pxOn(ctx, x - 1, y, 2, 2, P.mintD);
-  pxOn(ctx, x - 1, y + 2, 2, 1, '#2b6b5a');
+  glowAt(glowMint, x, y, 13, 0.42);
+  pxOn(ctx, x - 2, y - 5, 4, 1, C.mint2);
+  pxOn(ctx, x - 3, y - 4, 6, 4, C.mint);
+  pxOn(ctx, x - 2, y - 3, 4, 2, C.mint2);
+  pxOn(ctx, x - 1, y - 1, 2, 1, C.mintD);
+  pxOn(ctx, x - 1, y, 2, 2, '#2f7f6a');
+  pxOn(ctx, x - 2, y + 2, 4, 1, '#245c4f');
 }
 
 function drawCloud(c){
   var x = Math.round(c.x - G.worldX), y = Math.round(c.y);
   if (x + c.w < -10 || x > W + 10) return;
   ctx.globalAlpha = 0.94;
-  pxOn(ctx, x + 2, y + 4, c.w - 4, c.h - 4, P.cloud);
-  pxOn(ctx, x + 7, y + 1, c.w * 0.5, c.h - 2, P.cloudL);
-  pxOn(ctx, x + 11, y - 2, c.w * 0.36, c.h - 4, P.cloud);
-  pxOn(ctx, x + 3, y + c.h - 2, c.w - 6, 2, P.cloudD);
+  pxOn(ctx, x + 2, y + 4, c.w - 4, c.h - 4, C.cloud);
+  pxOn(ctx, x + 7, y + 1, c.w * 0.5, c.h - 2, C.cloudL);
+  pxOn(ctx, x + 11, y - 2, c.w * 0.36, c.h - 4, C.cloud);
+  pxOn(ctx, x + 3, y + c.h - 2, c.w - 6, 2, C.cloudD);
   // glitchy net mark
   var on = c.flash > 0 ? 1 : 0.45;
   ctx.globalAlpha = on;
@@ -849,24 +853,24 @@ function drawPlayer(){
   var flap = P.hold ? -1 : (Math.sin(P.wing) > 0 ? 0 : 1);
   pxOn(ctx, x - 7, y - 2 + flap, 3, 2, '#ffd98a');
   pxOn(ctx, x + 4, y - 2 + flap, 3, 2, '#ffd98a');
-  pxOn(ctx, x - 3, y - 4, 6, 8, P.cream);
-  pxOn(ctx, x - 4, y - 2, 8, 4, P.cream);
-  pxOn(ctx, x - 3, y + 3, 6, 1, P.creamD);
+  pxOn(ctx, x - 3, y - 4, 6, 8, C.cream);
+  pxOn(ctx, x - 4, y - 2, 8, 4, C.cream);
+  pxOn(ctx, x - 3, y + 3, 6, 1, C.creamD);
   pxOn(ctx, x - 4, y - 3, 1, 2, '#ffd98a');
   pxOn(ctx, x + 3, y - 3, 1, 2, '#ffd98a');
-  pxOn(ctx, x - 2, y - 1, 1, 2, P.ink);
-  pxOn(ctx, x + 1, y - 1, 1, 2, P.ink);
-  pxOn(ctx, x - 1, y + 1, 2, 1, P.ink);
+  pxOn(ctx, x - 2, y - 1, 1, 2, C.ink);
+  pxOn(ctx, x + 1, y - 1, 1, 2, C.ink);
+  pxOn(ctx, x - 1, y + 1, 2, 1, C.ink);
   if (P.carry){
     var bob = Math.sin(G.t * 4) * 1.5;
     glowAt(glowMint, x, y - 14 + bob, 13, 0.55);
-    pxOn(ctx, x - 1, y - 19 + bob, 2, 1, P.mint2);
-    pxOn(ctx, x - 2, y - 18 + bob, 4, 4, P.mint);
-    pxOn(ctx, x - 1, y - 17 + bob, 2, 2, P.mint2);
-    pxOn(ctx, x - 1, y - 14 + bob, 2, 2, P.mintD);
+    pxOn(ctx, x - 1, y - 19 + bob, 2, 1, C.mint2);
+    pxOn(ctx, x - 2, y - 18 + bob, 4, 4, C.mint);
+    pxOn(ctx, x - 1, y - 17 + bob, 2, 2, C.mint2);
+    pxOn(ctx, x - 1, y - 14 + bob, 2, 2, C.mintD);
     // light thread to banban
     ctx.globalAlpha = 0.25;
-    pxOn(ctx, x, y - 12 + bob, 1, 6, P.mint);
+    pxOn(ctx, x, y - 12 + bob, 1, 6, C.mint);
     ctx.globalAlpha = 1;
   }
 }
@@ -900,7 +904,7 @@ function draw(){
     if (fx < -10 || fx > W + 10) continue;
     ctx.globalAlpha = clamp(f.life / 2, 0, 1);
     glowAt(glowMint, fx, fy, 9, 0.45);
-    pxOn(ctx, fx - 1, fy - 1, 2, 2, P.mint);
+    pxOn(ctx, fx - 1, fy - 1, 2, 2, C.mint);
     ctx.globalAlpha = 1;
   }
 
