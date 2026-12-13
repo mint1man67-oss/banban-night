@@ -12,7 +12,8 @@
   html,body{height:100%;overflow:hidden;background:#05060d;color:#f4e9d3;
     font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;
     -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none;background:#05060d}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none;
+    background:radial-gradient(120% 95% at 50% 46%,#1b2145 0%,#101534 45%,#070a18 78%,#05060d 100%)}
   #c{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#0b1024}
 
   #hud,#screens{position:fixed;inset:0;pointer-events:none}
@@ -93,7 +94,7 @@
   <div class="screen hidden" id="s-end">
     <h2>كل حاجة بنيناها لسه مولّعة</h2>
     <ul class="built">
-      <li><span class="ic"></span>اللعبة <small>«يلو كورب»</small></li>
+      <li><span class="ic"></span>قتال الشلة</li>
       <li><span class="ic"></span>الماب <small>«موقع الخريطة»</small></li>
       <li><span class="ic"></span>الموقع <small>«ما تذاكرلي أحسن»</small></li>
       <li><span class="ic"></span>الاستوديو <small>«الاستوديو»</small></li>
@@ -107,6 +108,12 @@
     <p class="how" id="dawn-count">وصلت ٠ من ٥ شبابيك</p>
     <p class="how small">الشبابيك اللي فاضلة تستنى بكرة. أنا مش زعلان.</p>
     <button class="btn" id="btn-again2">تاني</button>
+  </div>
+
+  <div class="screen hidden" id="s-rotate">
+    <h2>لفّ الموبايل أحسن</h2>
+    <p class="how small">اللعبة معمولة بالعرض، فبتطلع أحلى و أوسع لما تلفّ الشاشة.<br>بس شغالة كده برضه.</p>
+    <button class="btn" id="btn-rotate">كمّل بالعرض كده</button>
   </div>
 
   <div class="screen hidden" id="s-pause">
@@ -162,10 +169,14 @@ var stage = document.getElementById('stage');
 function layout(){
   var vw = stage.clientWidth || window.innerWidth;
   var vh = stage.clientHeight || window.innerHeight;
+  var portrait = vh > vw;
+  document.body.classList.toggle('portrait', portrait);
   var s = Math.min(vw / W, vh / H);
   if (s >= 2) s = Math.floor(s);
+  if (portrait) s = vw / W;              /* fill the width, keep every pixel of play */
   cv.style.width = Math.round(W * s) + 'px';
   cv.style.height = Math.round(H * s) + 'px';
+  cv.style.marginTop = portrait ? '-14%' : '0';
 }
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', function(){ setTimeout(layout, 120); });
@@ -794,6 +805,13 @@ function drawStation(st){
   if (!st.delivered){
     var pulse = 0.6 + Math.sin(G.t * 2.1 + st.ph) * 0.25;
     glowAt(glowWarm, x, y + 3, 30, 0.42 * pulse);
+    var bob = Math.sin(G.t * 3 + st.ph) * 1.5;
+    ctx.globalAlpha = 0.55 + pulse * 0.4;
+    pxOn(ctx, x - 3, y - 15 + bob, 7, 1, '#ffe9b8');
+    pxOn(ctx, x - 2, y - 14 + bob, 5, 1, '#ffe9b8');
+    pxOn(ctx, x - 1, y - 13 + bob, 3, 1, '#ffe9b8');
+    pxOn(ctx, x, y - 12 + bob, 1, 1, '#ffe9b8');
+    ctx.globalAlpha = 1;
     var ringA = 0.25 + pulse * 0.45;
     ctx.globalAlpha = ringA;
     pxOn(ctx, x - 9, y - 9, 18, 1, '#ffe9b8');
@@ -940,7 +958,7 @@ function draw(){
 }
 
 /* ---------------- screens & input ---------------- */
-var SCREENS = ['s-title', 's-end', 's-dawn', 's-pause'];
+var SCREENS = ['s-title', 's-end', 's-dawn', 's-pause', 's-rotate'];
 function show(id){
   for (var i = 0; i < SCREENS.length; i++){
     var el = document.getElementById(SCREENS[i]);
@@ -1022,6 +1040,15 @@ reset();
 G.state = 'title';
 show('s-title');
 hud.classList.add('hide');
+if (window.innerHeight > window.innerWidth){
+  var seen = false;
+  try { seen = localStorage.getItem('banban-rot') === '1'; } catch(e){}
+  if (!seen) show('s-rotate');
+}
+document.getElementById('btn-rotate').addEventListener('click', function(){
+  try { localStorage.setItem('banban-rot', '1'); } catch(e){}
+  show('s-title');
+});
 
 window.__banban = { G:G, P:P, start:startGame, reset:reset };
 var last = 0;
